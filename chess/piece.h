@@ -2,7 +2,8 @@
 #define PIECE_H
 #include "types.h"
 #include <vector>
-#include "board.h"
+
+class Board;
 
 class Piece {
     Colour colour;
@@ -17,7 +18,7 @@ class Piece {
         void setMoved(bool m);
 
     virtual char symbol() const = 0; // solely virtual
-    virtual std::vector<Move> candidateMoves(const Board &b, Pos from) const = 0; // solely virtual
+    virtual std::vector<Move> pieceMoves(const Board &b, Pos from) const = 0; // solely virtual
 
     protected:
         void vision(const Board &b, Pos from, int dr, int dc, int maxSteps, std::vector<Move> &out) const;
