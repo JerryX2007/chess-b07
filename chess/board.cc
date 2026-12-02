@@ -57,6 +57,64 @@ void Board::setup() {
     board[7][7] = createPiece('r');
 }
 
+void Board::movePiece(const Move &m) {
+    board[m.to.row][m.to.col] = std::move(board[m.from.row][m.from.col]);
+    board[m.to.row][m.to.col]->setMoved(true);
+    if (m.promotion) {
+        char s = m.promotion;
+        bool white = board[m.to.row][m.to.col]->getColour() == Colour::White;
+        if (white && s >= 'a' && s <= 'z') s = s - 'a' + 'A';
+        if (!white && s >= 'A' && s <= 'Z') s = s - 'A' + 'a';
+        place(s, m.to);
+    }
+}
+
+bool Board::isInCheck(Colour c) const {
+    Pos king;
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            if (board[i][j] && board[i][j].get()->symbol() == (c == Colour::White ? 'K' : 'k')) { king = Pos{i, j}; }
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            const Piece *p = board[i][j].get();
+            if (!p || p->getColour() == c) continue;
+            for (const Move &m : p->pieceMoves(*this, Pos{i, j})) {
+                if (m.to == king) return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool Board::isSafe(const Move &m, Colour c) { // if i were to make a move would my king be in check?
+    //temporarily modify the board and then check
+    auto temp = std::move(board[m.to.row][m.to.col]);
+    board[m.to.row][m.to.col] = std::move(board[m.from.row][m.from.col]);
+    bool safe = !isInCheck(c);
+    //switch back
+    board[m.from.row][m.from.col] = std::move(board[m.to.row][m.to.col]);
+    board[m.to.row][m.to.col] = std::move(temp);
+    return safe;
+}
+
+bool Board::hasLegalMove(Colour c) {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            const Piece *p = board[i][j].get();
+            if (!p || p->getColour() != c) continue;
+            for (const Move &m : p->pieceMoves(*this, Pos{i, j})) {
+                if (isSafe(m, c)) return true; //return true if there is at least 1 legal move
+            }
+        }
+    }
+    return false; //after looping through all possible moves
+}
+
+bool Board::isCheckmate(Colour c) { return isInCheck(c) && !hasLegalMove(c); }
+bool Board::isStalemate(Colour c) { return !isInCheck(c) && !hasLegalMove(c); }
+
 std::ostream &operator<<(std::ostream &out, const Board &b) {
     for (int row = 7; row >= 0; --row) {           // rank 8 at the top
         out << row + 1 << ' ';

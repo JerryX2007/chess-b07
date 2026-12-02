@@ -19,6 +19,12 @@ class Board {
         void remove(Pos p);
         void clear();
         void setup();
+        void movePiece(const Move &m);
+        bool isInCheck(Colour c) const;
+        bool isSafe(const Move &m, Colour c);
+        bool hasLegalMove(Colour c);
+        bool isCheckmate(Colour c);
+        bool isStalemate(Colour c);
     
 };
 std::ostream &operator<<(std::ostream &out, const Board &b);
