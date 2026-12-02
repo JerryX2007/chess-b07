@@ -1,8 +1,6 @@
-#include <iostream>
-#include "board.h"
+#include "controller.h"
 
 int main() {
-    Board board;
-    board.setup();
-    std::cout << board;
+    Controller c;
+    c.run();
 }

@@ -1,1 +1,1 @@
-main.o: main.cc board.h piece.h types.h
+main.o: main.cc controller.h board.h piece.h types.h

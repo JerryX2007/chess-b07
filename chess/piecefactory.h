@@ -3,7 +3,7 @@
 #include <memory>
 #include "piece.h"
 
-// Creates a piece from its symbol ('K' = white king, 'q' = black queen).
+// Creates a piece from its symbol (uppercase is white, lowercase is black).
 std::unique_ptr<Piece> createPiece(char symbol);
 
 #endif
